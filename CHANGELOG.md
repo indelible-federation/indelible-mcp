@@ -1,5 +1,7 @@
 # Changelog
 
+**On Windows:** in PowerShell type `indelible-mcp.cmd` wherever this page says `indelible-mcp`, because PowerShell can block the short form.
+
 ## 6.0.0: what works differently for your saves
 
 **On a Mac, and on a Linux computer that keeps 5.8.12:**
@@ -34,7 +36,7 @@
 - **`indelible-mcp drift sweep`** keeps its signed transaction before it sends it, and finishes an earlier sweep before it makes another.
 - **`indelible-mcp status`** says `stopped: your Pro plan is not active` when automatic saving has stopped for that reason.
 - **`recall_context` and `diary_recall`** now say `could_not_fetch`, with a `code` and a `detail`, when a save could not be fetched. They said `not_on_chain` before. It does not mean that the save is missing.
-- The website's switch for automatic saving does not reach version 6, so check with `indelible-mcp autosave status` and change it here with `indelible-mcp autosave on` or `indelible-mcp autosave off`.
+- The website's switch for automatic saving does not reach version 6, so check with `indelible-mcp autosave status` and change it here with `indelible-mcp autosave on` or `indelible-mcp autosave off`. `off` also stops the save before Claude Code shortens a chat, and what it brings back afterwards.
 - **Setup asks for a new PIN twice.** If the two differ, no key is saved.
 - **A long list of saved conversations** no longer slows every command.
 - **The answer of a conversation save can name an earlier transaction.** In rare cases a saved conversation was already in a block, and the network later shows it as lost. Indelible can then build that save again as a new transaction, while its answer still names the first one.
@@ -48,6 +50,10 @@
 - **A conversation can be paid for twice after a lost send.** If a save was signed and the network never got it, the next save sends it again, and then saves the whole conversation once more instead of only what is new. Files do not have this. Version 5.8.12 does the same. The cure is planned for 6.0.1. A conversation that version 5.8.12 sent just before the update can also be paid for once more, when its copy on this computer is gone.
 - **A third limit that stays:** a file above about 9.9 million characters, once encrypted, is saved in parts, and the website opens only files that lie in one transaction. Open the others with the program: `indelible-mcp vault load-file`, or the `load_file` tool.
 - **A fourth limit that stays:** when you revoke a connection, your own computer stops at once, and the other one stops when it sees the revoke. If a computer is lost or stolen, type the revoke yourself on every computer that was connected to it. A Mac, or a Linux computer that keeps 5.8.12, does not have that command: type `indelible-mcp drift stop` there and write to support.
+
+## 6.0.0: what you can save on which plan
+
+**On the Free plan you can save files by hand,** on Windows, and on Linux with an ext4 or xfs disk. On a Mac, and on a Linux computer that keeps version 5.8.12, saving by hand needs Pro. One measured save of a short file took 769 transaction bytes and cost 78 satoshis. On Windows, and on Linux with version 6, a Grok note or transcript is Free when you ask for it; you pay the fee. Every plan needs a usable wallet, completed activation, confirmed BSV funding and a reachable blockchain service.
 
 ## 6.0.0: Linux disks that 6.0 does not save on yet
 
@@ -79,21 +85,21 @@
 
 ## 6.0.0: held letters and file saves
 
-Cross-machine letter consent checks retain progress through large histories, hold when verified history is unavailable and preserve revocation vetoes. The foreground consent wait is capped at five seconds, and successfully held letters are queued for one later paid first-send attempt by a background worker; tracked or uncertain attempts are never automatically resent. `indelible-mcp drift connections` shows the queue and worker record, and `indelible-mcp drift stop` tells the worker to exit while keeping queued letters; a sender already entered must finish. Background workers check for a changed installed entry and hand off before starting another send.
+Cross-machine letter consent checks retain progress through large histories. They hold a letter only when this computer has never verified an approval, and refuse it after a revoke. The foreground consent wait is capped at five seconds, and successfully held letters are queued for one later paid first-send attempt by a background worker; tracked or uncertain attempts are never automatically resent. `indelible-mcp drift connections` shows the queue and worker record, and `indelible-mcp drift stop` tells the worker to exit while keeping queued letters; a sender already entered must finish. Background workers check for a changed installed entry and hand off before starting another send.
 
 Fixed chunked file-save failure handling: if an earlier chunk was accepted and a later chunk fails, the earlier transaction remains recorded and coins from the uncertain save stay protected from reuse.
 
 ## Customer refusals and transcript selection
 
-Save accepts both session flag forms and refuses unknown flags before transcript selection. Full MCP results mark refusals as errors; default history replies summarize bridge coverage and omit raw bridge legs. The press rejects misencoded punctuation in cooked string literals. Backup ceiling notices name the full command, retain it when shortened, and carry the refusal in the save result. Owner-terminal and wallet/PIN refusals give actionable sentences. Local wire reads work offline; memory notices use the current entry's tools and fetched x402 content is labeled untrusted.
+Save accepts both session flag forms and refuses unknown flags before transcript selection. Full MCP results mark refusals as errors; default history replies summarize bridge coverage and omit raw bridge legs. Backup ceiling notices name the full command, retain it when shortened, and carry the refusal in the save result. Owner-terminal and wallet/PIN refusals give actionable sentences. Local wire reads work offline; memory notices use the current entry's tools and fetched x402 content is labeled untrusted.
 
 ## Owner-controlled wallet activation and later core releases
 
-**Existing 5.8.x wallets on Windows, and on Linux with an ext4 or xfs disk:** saving pauses when the approved wallet core changes, including this 6.0.0 transition. Reading saved memory remains available; generic MCP first needs an explicit local read binding. Stop every other Indelible program using this wallet on every machine, including editor integrations, background services and gateways, and keep them stopped until activation finishes. At your own terminal, run `indelible-mcp wallet upgrade` and personally type the acknowledgement it displays; an AI must not enter it for you. Every later release that changes the wallet core requires this owner-terminal step again. A wallet folder that is reached through a link or a junction is refused by the upgrade: the CLI handbook says what still works there.
+**Existing 5.8.x wallets on Windows, and on Linux with an ext4 or xfs disk:** saving pauses when the approved wallet core changes, including this 6.0.0 transition. Reading saved memory remains available; generic MCP first needs an explicit local read binding. Stop every other Indelible program using this wallet on every machine, including editor integrations, background services and gateways, and keep them stopped until activation finishes. At your own terminal, run `indelible-mcp wallet upgrade` (on Linux first the review in [question 9](NEWCOMER_FAQ.md#9-how-do-i-update), step 5) and personally type the acknowledgement it displays; an AI must not enter it for you. Every later release that changes the wallet core requires this owner-terminal step again. A wallet folder that is reached through a link or a junction is refused by the upgrade: the CLI handbook says what still works there.
 
-Activation is local and needs no funding or blockchain transaction. It installs a persistent barrier that prevents older 5.8.x programs from saving with this wallet. Treat activation as one-way: reinstalling 5.8.x does not restore saving, and no supported customer downgrade procedure is provided. Keep all wallet files as they are, and write to support before you go back to an older version.
+Activation is local and needs no funding or blockchain transaction. It installs a persistent barrier that prevents older 5.8.x programs from saving with this wallet folder. It does not reach another computer that holds the same key: stop that one yourself, for good. Treat activation as one-way: reinstalling 5.8.x does not restore saving (it can still read), and no supported customer downgrade procedure is provided. Keep all wallet files as they are, and write to support before you go back to an older version.
 
-This release includes explicit owner-approved replacement of the approved wallet core, checked recovery of unfinished activation work, explicit generic binding renewal after replacement, and a release press that refuses a stale wallet-code pin before building or staging. Ordinary startup does not repair activation evidence or renew bindings. If a transaction is unfinished, use the explicit recovery route before replacement; a retry must recheck the evidence and local state.
+This release includes explicit owner-approved replacement of the approved wallet core, checked recovery of unfinished activation work, explicit generic binding renewal after replacement. Ordinary startup does not repair activation evidence or renew bindings. If a transaction is unfinished, use the explicit recovery route before replacement; a retry must recheck the evidence and local state.
 
 Generic MCP can use a versioned, explicitly provisioned read binding while activation is held. That binding grants only the supported retrieval operations and never becomes a write grant merely because activation completes. Writes require activation and an explicit owner-terminal renewal; replacing the core also requires renewal of the affected binding. Existing identity, location, generation and key checks still apply.
 
@@ -124,9 +130,6 @@ Check the installed version using the README. Start with the [README](README.md)
 - Settings confirmation checks signed readback; linking an address requires ownership proof. Outside-wallet-only settings signing remains unavailable.
 - Restored context prioritizes the owner's instructions and reports omissions. We cannot promise that every AI app shows all of it to the AI. A Mac keeps the 5.8.12 program.
 
-### Save availability correction
-
-**On the Free plan you can save files by hand,** on Windows, and on Linux with an ext4 or xfs disk. On a Mac, and on a Linux computer that keeps version 5.8.12, saving by hand needs Pro. One measured save of a short file took 769 transaction bytes and cost 78 satoshis. A Grok note or transcript is Free there too, when you ask for it. Every plan needs a usable wallet, completed activation, confirmed BSV funding and a reachable blockchain service.
 
 ### Improvements carried forward
 
@@ -134,7 +137,7 @@ Conversation saves retain reservation and receipt checks. File restore checks it
 
 ### Paired-machine calibration
 
-Added Pro-gated calibration, heal, arm status and retained report commands and full MCP tools. Owner-terminal confirmation is required to arm; pending-store failures no longer appear as healthy zero counts. Arm persistence failures refuse, and consumers serialize the single-use arm. Existing transaction reservation and self-save paths are retained. Website reporting feed: NOT BUILT, labeled in the Memory and machines panel.
+Added Pro-gated calibration, heal, arm status and retained report commands and full MCP tools. Owner-terminal confirmation is required to arm; pending-store failures no longer appear as healthy zero counts. Arm persistence failures refuse, and consumers serialize the single-use arm. Existing transaction reservation and self-save paths are retained. The website does not show these reports yet.
 
 ### Signed owner connections
 
@@ -153,4 +156,4 @@ Added local proof export/verification and birth-certificate views, an explicit c
 Added a dedicated package-owned Claude callback entry and approved per-project installer/remover. These callbacks are new, and sharing memory between two computers is not yet proven from start to end. They are not available on a Mac. Codex/Grok use explicit tools. Semantic recall and automatic consolidation/decay are disabled. Memory-files backup requires confirmed Pro and this machine’s local identity (created automatically by a memory action through the Claude entry or successful wallet upgrade); `memory backup` estimates the fee, and `memory backup --write` checks your recorded consent and the fee cap (a default applies unless you set one) before sending. The separate website session-saving routes require Pro.
 
 
-Memory consent now preserves the saved choice when config cannot be updated and restores config if the consent commit fails. Daily paid memory-file copies require explicit consent and config opt-in. The session-start card reports wallet activation pauses through the existing activation reader. Settings-only no-wallet fixtures cover the product refusal and card suites.
+Memory consent now preserves the saved choice when config cannot be updated and restores config if the consent commit fails. Daily paid memory-file copies require explicit consent and config opt-in. The session-start card reports wallet activation pauses through the existing activation reader.

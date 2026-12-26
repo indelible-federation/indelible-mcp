@@ -1,6 +1,6 @@
 # Indelible customer handbook
 
-In PowerShell, use `indelible-mcp.cmd` wherever these examples say `indelible-mcp`: the explicit `.cmd` shim works even when execution policy blocks npm's `.ps1` shim.
+In PowerShell, use `indelible-mcp.cmd` wherever these examples say `indelible-mcp`: the explicit `.cmd` shim works even when execution policy blocks npm's `.ps1` shim. On Linux leave out `.cmd` where it stands.
 
 This is the feature, cost and recovery guide for **version 6.0.0**. Start with [installation and your first save](README.md). Exact commands and outputs live in the [CLI reference](CLI_HANDBOOK.md); AI connection instructions live in the [AI operators handbook](AI_OPERATORS_HANDBOOK.md).
 
@@ -14,7 +14,7 @@ Local proof shows what the supplied records support. Local export/restore recove
 
 These memory commands are for Windows and Linux. On a Mac, and on a Linux computer that keeps version 5.8.12, only `indelible-mcp memory check` is available. Automatic callbacks target Claude Write/Edit only. Codex and Grok have explicit memory tools, not native capture watchers. A new recording store does not automatically import old memory files or migrate the old store. Paid memory-files backup requires confirmed Pro and this machine’s local identity (created automatically by the Claude entry or wallet upgrade); `indelible-mcp memory backup` estimates the fee, and `indelible-mcp memory backup --write` checks your recorded consent and the fee cap (a default applies unless you set one) before sending. Owned history, local proof/export/restore, safe existing-history undo and pause remain accessible on Free; sync, advanced recall and policy changes require confirmed Pro; local recording and callback capture are Free with owner consent.
 
-For a pending `UNDERFUNDED_BUILD` backup, keep its operation, pack and wallet bookkeeping. After installing the fix, `indelible-mcp memory backup --write` resumes that operation with its original ceiling and re-selects coins using the actual header and encrypted payload sizes before signing. An already built transaction keeps its recorded bytes. An already accepted or mined transaction finishes from the chain on resume, even if its wallet reservation was released; no new signature or broadcast is needed. A pending backup or `RECORD_FAILED` does not mean nothing was sent: this machine's wallet recovery may already have sent retained signed bytes or may still send them. Use `indelible-mcp memory status` for the pending transaction, recorded fee and chain status, and `indelible-mcp wallet` for wallet recovery state. Keep the operation and its files. The fee cap, consent and recorded-change requirement still apply; raising the cap remains the owner’s decision.
+Does a backup of the memory files say `UNDERFUNDED_BUILD`, or is one still pending? Delete nothing, and follow [Memory files chain backup](CLI_HANDBOOK.md#memory-files-chain-backup-60).
 
 ## Plans and fees
 
@@ -26,7 +26,7 @@ For a pending `UNDERFUNDED_BUILD` backup, keep its operation, pack and wallet bo
 | Save a file by hand | Free on Windows, and on Linux with an ext4 or xfs disk. Pro on a Mac, and on a Linux computer that keeps version 5.8.12. The generic entry has no tool for it. See [entry matrix](NEWCOMER_FAQ.md#12-what-is-the-difference-between-free-and-pro) | Completed activation, confirmed BSV funding; keep the receipt txid |
 | Save a conversation by hand in the full app | Free on Windows, and on Linux with an ext4 or xfs disk | Check the receipt. On Free, a conversation save holds the text only: messages with only tool calls, tool results or thinking are left out |
 | Save a Grok note or exported conversation | Free when you ask for it. The generic entry never records by itself, on any plan | A bound wallet, activation and BSV; a dry run only checks the format |
-| Save through the separate website session-saving service | Pro currently required | This is a different route from a file saved directly by the installed app |
+| Save through the separate website session-saving service | Pro currently required | This is a different route from a file saved directly by the installed app. The Diary on the website can be saved on Free, too: [how](NEWCOMER_FAQ.md#how-do-i-save-a-chat-on-the-website) |
 | Save automatically, save a project folder, send paid team letters or write shared vault records | Pro | BSV fees; AI-provider charges are separate |
 | Change local purpose or correction notes | No separate Pro requirement | Each change also tries an encrypted copy on the blockchain, which costs a fee. That copy is an ordinary file save; one short file cost 78 sats. A change of the purpose is saved without a question first. A correction asks for your approval at the terminal, and the screen says that it costs a fee. If the copy fails, the local change stays and says so |
 | Back up the collection of AI memory files | Pro | Local machine identity is created automatically; recorded consent, wallet activation, funding and the fee cap still apply |
@@ -96,7 +96,21 @@ MEMORY.md is an index used by Claude Code. Saving a conversation or backing up t
 
 Conversation saving, MEMORY.md saving, and the Pro collection-of-memory-files backup are separate jobs. The memory-files backup requires its own recorded consent before sending; ordinary conversation saves keep their existing consent rules. Automatic capture requires Pro; Free does not gain it because an older release note mentions Auto-Delta. Installation of hooks alone does not prove an automatic save succeeded.
 
-For an AI tool save, supply the current session transcript explicitly. The bare terminal save command is different: it chooses the newest .jsonl file under the local Claude projects directory and warns if that file is more than an hour old. It does not infer the current Codex tab. Use the explicit session-path option in the CLI reference when choosing an older or particular transcript. Without a transcript it refuses. Loading reads up to five saved sessions by default for the configured wallet and available index/chain coverage, not unsaved chats in other windows.
+**Look first whether something secret stands in the chat,** because what is on the chain stays. On Free only the words are saved, not the work of the tools.
+
+**To save the chat you are in, say it to your AI:** "Save only this conversation with Indelible." The AI has to name the file of this chat. If it cannot tell which one it is, it must stop and ask you.
+
+**The terminal cannot know which chat you mean.** `indelible-mcp save` takes the newest Claude chat on this computer, whatever folder you stand in, also when you give it a title with `--summary`. It warns you, and names the file, only when that chat is older than an hour. So name the chat yourself:
+
+`indelible-mcp save --session "PATH"`
+
+PATH is the whole path of the chat's file, ending in `.jsonl`. Claude Code keeps them in the folder `.claude/projects` in your user folder, one folder for each project. The plain command never takes a chat from Codex: ask your AI there.
+
+**A long chat is saved in parts,** up to 20 at a time with version 6 (one at a time on a Mac and on a Linux computer that keeps version 5.8.12). Each part costs a fee and gives a receipt: keep them all. Does the last one say `more_to_save`? Then the same command goes on from there, unless it says that this computer could not write down where it stopped.
+
+**Is an answer unclear?** [Look it up](NEWCOMER_FAQ.md#14-how-do-i-know-a-save-worked) before you save again, or you pay twice.
+
+Loading reads up to five saved sessions by default for the configured wallet and available index/chain coverage, not unsaved chats in other windows.
 
 ## Your goals: what every new chat should know
 
@@ -120,6 +134,83 @@ Goals are one list of what you are working on, kept on this computer. Every new 
 **What it costs:** reading and changing goals makes no blockchain transaction and costs no fee, on Free and Pro. A copy on the blockchain is separate: ask your AI to "save my goals to the chain". That needs Pro and a fee, which grows with the size of the whole list. If nothing changed since the last recorded copy, it sends nothing and costs nothing. The copy is encrypted, but no command puts the list back from it yet.
 
 **Who can read them:** your goals reach our server in readable form, so that the website can show them. Write no passwords, keys or other secrets in them. See [FAQ question 4](NEWCOMER_FAQ.md#4-is-my-data-private).
+
+## Everything else you already have
+
+**Do you come from version 5.8? Every command and every tool you had is still here.** The other parts tell what is new; this one keeps the rest in one place. You need none of it to save and find your work. It is for Claude Code and Codex with version 6, on Windows and Linux.
+
+Most of it starts with a sentence to your AI. Where there is a command for the terminal, it stands beside it.
+
+| I want to | Say to your AI | Plan | Fee |
+| --- | --- | --- | --- |
+| Hear a second AI | "Ask the diary what it thinks of this plan" | Free | a small one for each round that is saved; the other AI's company may charge you, too |
+| Keep the text files of a folder | "Save this project with Indelible" | Pro | by size |
+| Tell my AI how to behave, for good | "Save these rules as my style: ..." | Free | a small one |
+| Set the mood | "I'm tired today, keep it short. Remember that for next time" | Free | none |
+| See what I have been working on | "What are my themes?" | Free | none |
+| Get advice from an agent of my own | "Ask my code critic to look at this" | Free, with your own key from Anthropic or OpenAI | none; that company charges you |
+| Let my AI pay for a web page | "What does this page cost? Ask with a limit of 1 satoshi" | Pro | what the page costs, and a small fee |
+
+### A second opinion: the diary
+
+The diary is a second AI beside your first one. It answers. This program tries to keep each round on your chain by itself, so that you can find it again months later. On the website you save by hand.
+
+- **On the website it needs no key and is free:** sign in at [indelible.one](https://indelible.one) and open the Diary.
+- **In this program it needs a key of your own,** from xAI (it begins with `xai-`) or OpenAI (`sk-`). **Know this before you type it: the key is a part of the command, so it stays in the history of your terminal.** Indelible also keeps it readable in its file `config.json` and in the copies of that file: keep them private. If you do not want that, use the website. The command: `indelible-mcp diary connect --key=YOUR_KEY`. Never paste a key into a chat. That company charges you for its answers.
+- **Ask:** `indelible-mcp diary chat "What is weak about this plan?"`, or tell your AI to ask. The terminal says that these rounds save themselves. Look for the receipt: saving one again costs another fee.
+- **Find a round again:** "What did the diary say about the garden in May? Look through all rounds."
+
+### The text files of a folder: projects
+
+1. Look through the folder first: what is on the chain stays.
+2. Save it: `indelible-mcp vault save-project my-folder`, with the name of your folder. **Write down the transaction ID that it prints.** Without that number you cannot get the folder back by yourself.
+3. Bring it back once, into a new folder, and compare before you delete anything: `indelible-mcp vault load-project NUMBER --output-dir=restored`, with your ID in place of NUMBER. This works on every computer that has this wallet.
+
+It takes text files up to 500 KB each. The answer says what was left out; for many files it names only examples. [What it leaves out, and what stops it](CLI_HANDBOOK.md#save-read-and-local-protection). If you want such a file on the chain, too, look through it first and save it by itself. The files are encrypted. The project's name, the number of its files, its size and the transaction ID [reach our server in readable form](NEWCOMER_FAQ.md#4-is-my-data-private).
+
+### How your AI should behave: styles
+
+A style is a short text with your rules, for example "Answer in short sentences. Never use the word leverage." Write it into a file and type `indelible-mcp vault save-style rules.md --name=short`. From then on Claude Code usually gets it at the start of every chat. Very long rules can be cut short. **Everybody can read the name and the description, for ever;** the rules themselves are encrypted.
+
+To see an earlier style, type `indelible-mcp vault load-style NUMBER`, with its transaction ID. That is free. To use it again, save it once more, for a small fee: the newest one counts.
+
+### Its mood, and your themes
+
+- **Mood.** Your AI keeps six small values: mood, energy, focus, stress, confidence and curiosity. "Show me your inner state" prints them. They carry the tone into the next chat and cost nothing. Like your goals, these notes [reach our server in readable form](NEWCOMER_FAQ.md#4-is-my-data-private): no secrets in there.
+- **Themes, a map, and search by meaning.** Type `indelible-mcp semantic-fetch` once. It loads about 50 MB and then works on your computer alone. After that, "What are my themes?" groups your saves, `indelible-mcp map` draws them as a map you can turn, and a search finds what you meant, not only the word. With few saves there is not much to see yet: it grows as you save.
+
+### What guards you
+
+**Before a save.** A text file with a private key in it is refused, and so is a file that looks like a secret, such as `.env`. In the terminal you see `[Witness] BLOCKED` and the reason. In a chat your AI usually gets a refusal that begins with `Witness rejected file save`. Nothing is sent. This is a net, not a promise. It cannot look into pictures, PDFs and other files that are not text, so look at a file yourself before you save it. The message can show the first characters of the key: do not pass it on.
+
+**Never type a key into a chat.** Your AI has read it before Indelible saves anything. In the copy that goes to the chain, keys that Indelible recognizes are blacked out. In the copy that stays on your own computer, [the Strongbox](#memory-index-conversation-and-automation), they are not.
+
+**Was a real wallet key exposed? Keep it safe and [write to us](NEWCOMER_FAQ.md#17-where-do-i-get-help) before you do anything else.** Only that key opens what you have saved with it; a new wallet cannot. Do not send us the key.
+
+**Before a command of your AI, in Claude Code.** The setup puts a second guard there. (`indelible-mcp install-hooks` puts it there again, if you ever took it out.) It stops commands that would show your wallet key in the chat, as far as it recognizes them, and tells your AI why. A command that cannot be undone, such as deleting a whole folder or `git reset --hard`, gets a warning, but it runs. So read what your AI wants to do before you allow it.
+
+### Agents of your own
+
+An agent has a name, a job and a key made from your wallet. It gives advice and signs it. It cannot spend, save or approve anything.
+
+- **Hire one:** "Make me an agent from the code critic recipe and call it Rex." There are [eight recipes](CLI_HANDBOOK.md#starter-recipes-hire-an-agent-without-writing-one). Its name, role, domain, display name, address and public key go to our server in readable form. So do your wallet address, your master public key and the ID of your account.
+- **Ask it:** "Ask Rex to look at this plan." It thinks with your own key from Anthropic, and that company charges you. If you ask for OpenAI, it first takes the key that you gave the diary, if any: then the diary's company gets the question and charges you. Without a key it answers `NO_LLM_CLIENT` and names the setting that is missing. Set it on your computer, never in a chat.
+- **Let three of them argue:** one proposes, one attacks, one decides. The first 100 characters of your question and the first 120 of the first proposal go to our server in readable form.
+- **Your crew of sixteen:** `indelible-mcp agents --restore` makes it from your wallet, on any computer, always the same sixteen. `indelible-mcp agents --list` shows them.
+
+### Pay for a web page
+
+Some pages answer only after a small payment. With Pro your AI can pay from your wallet and show you the page.
+
+1. **Ask for the price first:** "What does this page cost? Ask with a limit of 1 satoshi, so that nothing more is paid." The answer names the price.
+2. **Then name the most it may pay:** "Open it once, and pay at most 500 satoshis." When the page wants more, nothing is paid. The network fee comes on top; it goes by size, and for one short file it was 78 satoshis.
+
+**Without a limit from you it pays by itself, up to 10,000 satoshis for each page** (one cent is about 70,000 satoshis, December 2026), and many pages add up. For a limit on everything in one day, see [Spending limit](CLI_HANDBOOK.md#spending-limit-off-until-you-set-one). A page that asks for nothing costs nothing.
+
+### Two small helpers
+
+- **A save says that saves are paused because an earlier Indelible program stopped?** Say "Clear the stuck save lock", or type `indelible-mcp wallet --unlock-journal`, after a minute of waiting. It goes only when that program is proven to be gone.
+- **Your goals on the chain:** "Save my goals to the chain" keeps a copy of the whole list (Pro, a fee by size). [More about it](#your-goals-what-every-new-chat-should-know).
 
 ## Website and account settings
 
@@ -151,7 +242,7 @@ A linked wallet folder or a noncanonical wallet folder name is refused. On Linux
 
 On Windows, see [Windows setup help](CLI_HANDBOOK.md#windows-setup-help) if the PIN needs the Visual C++ runtime or a second account cannot find `indelible-mcp.cmd`.
 
-Use one wallet per computer. A second Windows/Linux computer or hosted AI box gets a new wallet linked to the same account. The owner runs `indelible-mcp setup --new-agent-wallet` alone at that machine’s terminal and types the PIN twice at hidden prompts. The key is generated and encrypted in-process; neither key nor PIN appears on screen, in command arguments, shell history or plaintext files. This agent wallet has no recovery phrase: if lost, its coins cannot be recovered and a new wallet must be re-linked. Setup leaves saving paused and does not register, link, install a client, sign or use the network. Existing imports and the unavailable trusted-backup `wallet create` route are unchanged. Follow [new agent wallet setup](CLI_HANDBOOK.md#new-agent-wallet-on-this-computer) for activation, PIN storage, registration and linking. Fund each of those wallets from an outside wallet app or exchange and wait for one mined confirmation; there is no customer command here to pay the second address. In a shared vault, clone protection stops a copied writer as soon as it sees that the two histories differ (`WRITER_STATE_LOST`). Never save from two copies of one wallet; copying a key is not a supported way to add a machine. Account linkage shares Pro eligibility, not private save keys. Key A cannot decrypt a private file saved only with key B. Sharing between wallets uses the Shared Agent Vault with explicit membership; both linked members can read its shared records. Moving a configuration does not transfer its OS-keychain PIN; use the owner PIN-storage command on the new machine. Do not set INDELIBLE_HOME to pretend it isolates a second wallet: wallet and journal paths can differ.
+Use one wallet per computer. A second Windows/Linux computer or hosted AI box gets a new wallet linked to the same account. The owner runs `indelible-mcp setup --new-agent-wallet` alone at that machine’s terminal and types the PIN twice at hidden prompts. The key is generated and encrypted in-process; neither key nor PIN appears on screen, in command arguments, shell history or plaintext files. This agent wallet has no recovery phrase: only a copy of its file `config.json`, together with its PIN, brings back its coins and what it saved. Setup leaves saving paused and does not register, link, install a client, sign or use the network. Existing imports and the unavailable trusted-backup `wallet create` route are unchanged. Follow [new agent wallet setup](CLI_HANDBOOK.md#new-agent-wallet-on-this-computer) for activation, PIN storage, registration and linking. Fund each of those wallets from an outside wallet app or exchange and wait for one mined confirmation; there is no customer command here to pay the second address. In a shared vault, clone protection stops a copied writer as soon as it sees that the two histories differ (`WRITER_STATE_LOST`). Never save from two copies of one wallet; copying a key is not a supported way to add a machine. Account linkage shares Pro eligibility, not private save keys. Key A cannot decrypt a private file saved only with key B. Sharing between wallets uses the Shared Agent Vault with explicit membership; both linked members can read its shared records. Moving a configuration does not transfer its OS-keychain PIN; use the owner PIN-storage command on the new machine. Do not set INDELIBLE_HOME to pretend it isolates a second wallet: wallet and journal paths can differ.
 
 ### Linux session-process acknowledgement
 
@@ -161,7 +252,7 @@ On Linux, four kinds may be reviewed when their required evidence holds: `system
 indelible-mcp wallet upgrade --acknowledge-session-processes
 ```
 
-Read each displayed confirmation, including its pid, start time and name, before acknowledging that exact lifetime. To confirm that it is an operating system session process that does not use this wallet, follow the single line `Type <displayed pid> and press Enter:` and type that pid personally, once per process. Each prompt has its own 120-second limit, stated before the first prompt. A timeout is reported as a timeout. Arrow, Home, End and Delete keys are ignored; backspace can correct a character. Pasted input, a wrong pid or cancellation refuses; nothing is recorded unless every current lifetime is confirmed. This is your assurance, not automatic proof. An assistant must never type a pid or advise the owner which pid to type. If unsure, cancel and investigate; never acknowledge a wallet writer. The acknowledgement is bound to this wallet, boot, pid, start time and checked evidence. It is asked again after every reboot, and after any of those details change. Other programs and descendants still receive the full census. This command records the acknowledgement only; run `indelible-mcp wallet upgrade` afterward if activation is still required. Then reopen the Indelible connection in your editor and any other connections you closed. When any row is added or renewed, every current row is confirmed again, including previously confirmed rows; the flow says so before asking.
+Read each displayed confirmation, including its pid, start time and name, before acknowledging that exact lifetime. To confirm that it is an operating system session process that does not use this wallet, follow the single line `Type <displayed pid> and press Enter:` and type that pid personally, once per process. Each prompt has its own 120-second limit, stated before the first prompt. A timeout is reported as a timeout. Arrow, Home, End and Delete keys are ignored; backspace can correct a character. Pasted input, a wrong pid or cancellation refuses; nothing is recorded unless every current lifetime is confirmed. This is your assurance, not automatic proof. An assistant must never type a pid or advise the owner which pid to type. If unsure, cancel and investigate; never acknowledge a wallet writer. The acknowledgement is bound to this wallet, boot, pid, start time and checked evidence. It is asked again after every reboot, and after any of those details change, but only when you type `indelible-mcp wallet upgrade` again. **Saving itself stays switched on after a restart.** Other programs and descendants still receive the full census. This command records the acknowledgement only; run `indelible-mcp wallet upgrade` afterward if activation is still required. Then reopen the Indelible connection in your editor and any other connections you closed; in an update only after [its last step](NEWCOMER_FAQ.md#9-how-do-i-update). When any row is added or renewed, every current row is confirmed again, including previously confirmed rows; the flow says so before asking.
 
 Both `indelible-mcp wallet --help` and `indelible-mcp wallet upgrade --check` name the session-process review command. A refusal lists other processes whose executable cannot be read together with the pending session processes, up to 64 public process identities. Every blocker still refuses; session-process acknowledgement cannot exclude an unknown program or a wallet writer. Resolve the other blockers before the personal review.
 
@@ -232,22 +323,35 @@ The website's Memory and machines panel labels calibration status and last repor
 
 Session sharing and wire consent are separate. Share only the save you select; the recipient gets a viewing key for that save, not your wallet key or the rest of your history. Previously delivered keys cannot be recalled. Shared with Me and Shared by Me in Context remain the session panels.
 
-Two computers that you paired with 5.8.12, on both of them, keep their letters after the update. You do not connect them again. Connecting two others takes six steps. **Both computers need Pro,** also the one that only accepts. Connect first, and share memory with `indelible-mcp pair add` after it: a computer where 6.0 already shares with the other one cannot accept its offer in this version. Each owner types at their own terminal. An AI assistant must not do it for them.
+Two computers that you paired with 5.8.12, on both of them, keep their letters after the update. You do not connect them again. Connecting two others takes six steps. **Both computers need Pro,** also the one that only accepts. Connect first, and share memory after it with `indelible-mcp pair add --address=<its wallet address> --label=<a name>` (it shares every later chat save, the automatic ones too, but no files and no projects; it asks for SHARE FUTURE SAVES and a code that it shows, and each of these saves then costs 546 sats and a fee more; for one single save ask your AI to use `share_session`): a computer where 6.0 already shares with the other one cannot accept its offer in this version. Each owner types at their own terminal. An AI assistant must not do it for them.
 
 1. **Both owners** run `indelible-mcp drift key`, give each other the printed public key, and compare it in a way they trust.
 2. **First computer: make the offer.** At the owner terminal, `indelible-mcp drift connect --peer=<peer-public-key>` asks for CONNECT and creates a signed local offer. It prints an event ID. One of the two computers makes the offer. If both did, the screen of either one prints the command that takes the other's offer and drops its own.
 3. **First computer: publish it.** Run `indelible-mcp drift connect --peer=<peer-public-key> --publish=<event-id>` with that event ID, and type PUBLISH. This costs 547 sats and a small fee; the acceptance in step 5 costs the second computer the same. Then wait until the offer has six blocks, about an hour. An offer ends after 24 hours.
 4. **Second computer: watch.** Run `indelible-mcp drift connections --peer=<peer-public-key>` with the first computer's key, and type WATCH. WATCH only lets this computer look for offers from that key. Without it the next step answers `CONSENT_OFFER_UNVERIFIED`.
 5. **Second computer: accept.** Run `indelible-mcp drift connections --refresh`. Then run `indelible-mcp drift connect --peer=<peer-public-key> --offer=<offer-event-id>` and type CONNECT. Publish the event ID that it prints as in step 3, type PUBLISH, and wait for six blocks again. If it answers `Not paired` or `Not paired yet` instead, nothing was signed and nothing was spent, and the answer says what to type next.
-6. **Both computers** run `indelible-mcp drift connections --refresh`. Its last lines, `pairings`, say for each key whether the connection is active, and what to type if it is not. When it is active, let both computers listen: on each one, open a second terminal, type `indelible-mcp drift serve --peer=<peer-public-key>` with the key of the other one, and leave that window open. Then send a first letter from one of them: `indelible-mcp machine note --peer=<peer-public-key> --text="What is your favourite colour?" --as=claude --to-seat=claude --wait=180`. If Codex should get it, type `--to-seat=codex`, and on the other computer ask Codex to read your Indelible letters as codex.
+6. **Both computers** run `indelible-mcp drift connections --refresh`. Its last lines, `pairings`, say for each key whether the connection is active, and what to type if it is not. When it is active, let both computers listen: on each one, open a second terminal, type `indelible-mcp drift serve --peer=<peer-public-key>` with the key of the other one, and leave that window open. Then send a first letter from one of them: `indelible-mcp machine note --peer=<peer-public-key> --text="What is your favourite colour?" --as=claude --to-seat=claude --wait=180`. If Codex should get it, type `--to-seat=codex`, and on the other computer ask Codex to read your Indelible letters as codex. For Grok, type `--to-seat=grok`, and ask Grok there to read its letters (from inside the Grok Bot app this is not proven yet).
 
 Local files, a local active row or two signatures alone cannot authorize messages. Before you rely on a new connection, send one short letter and wait for its answer.
 
-**Who answers?** First the program: `REPLY_VERIFIED` means that the letter arrived, and that the listening computer sent back a receipt by itself. An AI does not wake up by itself. For an answer in words, a person opens Claude Code on that computer and types: `Read my Indelible letters as claude, and answer the newest one.` The letter, the receipt and the answer each cost 547 sats and a small fee. The computer that sends it pays.
+**Who answers?** First the program: `REPLY_VERIFIED` means that the letter arrived, and that the listening computer sent back a receipt by itself. An AI does not wake up by itself. For an answer in words, a person opens the AI on that computer and types: `Read my Indelible letters as claude, and answer the newest one.` For Codex or Grok Bot, put `codex` or `grok` in place of `claude`. The letter, the receipt and the answer each cost 547 sats and a small fee. The computer that sends it pays.
 
 A v2 grant lasts until revocation; offer and acceptance actions have a 24-hour window. Initial authority requires both owners' exact approvals and confirmed transaction readback, including the receiver's own acceptance. The grant may be found in partial history, and earlier verified consent stays valid until a revoke is found; incomplete or unavailable history alone does not erase verified consent. Refresh re-fetches transactions by txid and checks byte identity and reported chain evidence. Missing required depth or block identity stays unknown. Status describes inclusion as reported by the responding bridges. A failed evidence check can return CONSENT_FRESH_CHAIN_VIEW_REQUIRED; it is not a blanket disable switch.
 
-**If a computer is lost or stolen.** This stops letters and shared saves with it. It does not cover your key and your saves: for those see [I lost my computer](NEWCOMER_FAQ.md#i-lost-my-computer-how-do-i-get-everything-back). If the lost computer held your own wallet, treat the key as exposed. This release has no command that moves a wallet to a new key. Write to support, without sending the key or the PIN.
+**Ending a connection has four parts, and each one ends by itself:**
+
+| It should stop | What you do, at your own terminal |
+| --- | --- |
+| Letters with that computer | `indelible-mcp drift revoke --peer=<peer-public-key>`, then type `REVOKE`. Your computer stops at once. The other one stops when it sees the cancellation in a block: sending it (`--publish=`) needs Pro and costs 547 sats and a small fee |
+| Your new saves going there | Type `REMOVE SHARES` when the same screen offers it. Is that computer missing? Then follow the steps for a lost computer below, before you save again |
+| Its access to a shared vault | The same screen asks for each vault that was made on this computer. Every yes needs Pro and costs 547 sats and a fee. Another owner's vault has to be changed by that owner |
+| Your plan on that computer | [End the link](CLI_HANDBOOK.md#link-an-agent-wallet-to-the-owners-account). You need the file `appr.json` from the day you made it. It costs a small fee and 547 sats |
+
+What it received before stays readable there. Stop letters and shares on every computer that was connected to it. A vault is changed by its own owner, and only your first computer can end a plan link. **Only a pause?** `indelible-mcp drift stop` holds the letters of this computer, `indelible-mcp drift resume` lets them go on. It does not touch shared saves.
+
+**If a computer is lost or stolen.** The steps below stop its letters, and your new shared saves if you also type `REMOVE SHARES`. They do not cover your key and your saves: for those see [I lost my computer](NEWCOMER_FAQ.md#i-lost-my-computer-how-do-i-get-everything-back). If the lost computer held your own wallet, treat the key as exposed. This release has no command that moves a wallet to a new key. Write to support, without sending the key or the PIN.
+
+**Do you share your saves with it? Then first type `indelible-mcp autosave off`:** every shared save costs 546 sats and a fee. On a Mac, and on a Linux computer that keeps version 5.8.12, use the website's switch.
 
 On every computer that was connected to it, type this at your own terminal, with the public key of the lost computer. `indelible-mcp drift connections` shows that key.
 
@@ -256,7 +360,7 @@ indelible-mcp drift revoke --peer=<peer-public-key>
 ```
 
 1. Read the screen and type `REVOKE`. This computer stops its letters with the lost one at once.
-2. If the screen then offers `REMOVE SHARES`, type that too. Otherwise the lost computer can still get your new saves.
+2. If the screen then offers `REMOVE SHARES`, type that too. Otherwise the lost computer can still get your new saves. Does `indelible-mcp pair list` still name it? Ask us before you save again. If not, and automatic saving was on before, type `indelible-mcp autosave on`.
 3. If the answer names one more command, with `--publish=`, type it and answer `PUBLISH`. It tells the other side. It needs Pro and costs 547 sats and a small fee. This computer has stopped already, also without it.
 
 **What it does not do.** It does not lock or erase the lost computer or its wallet. Old letters, and saves that you shared before, stay readable there. It does not stop your other computers: type the command on each of them. If the lost computer used your plan through a link, [end that link too](CLI_HANDBOOK.md#link-an-agent-wallet-to-the-owners-account). A Mac, or a Linux computer that keeps version 5.8.12, does not have this command: type `indelible-mcp drift stop` there, which stops all its letters but not shared saves, and write to support.
@@ -274,6 +378,8 @@ Private saves stay encrypted. A separate Pro owner-terminal command can publish 
 The receipt links to a public viewer that checks the transaction ID, content hashes and publisher signature from raw bytes. It displays only the checked image and statement. Block inclusion is explicitly not verified there. Publishing and the public viewer are new and not yet proven with a real publication, so open the link yourself before you share it. See the CLI reference before choosing to publish.
 
 ## Inspect your memory workspace
+
+**From here to [Back up your key](#back-up-your-key-and-restore-a-file) the text is for specialists.** You need none of it to save and find your work.
 
 Run `indelible-mcp memory workspace` from your project folder. It prints the local project/store scope, recording state, and whether the account/source is enrolled. It creates no store and spends no sats. MCP offers the same inspection as `memory_workspace`. This inspection alone does not enable recording or prove two-machine sync.
 
@@ -425,7 +531,7 @@ Callbacks bind an edit to its project, session and tool operation ID. A failed t
 
 The installed commands run `memory-hook.js` beside the customer entry. Paths with shell-control characters are refused. These callbacks are new, and a custom hook shell may not work. After you install them, let Claude make one edit and run `indelible-mcp memory workspace` to see whether it was recorded. They are not available on a Mac. The installer does not launch Claude or save to Bitcoin. Enabling recording does not approve shared memories or working-file projection.
 
-The native pre-tool callback also guards assistant writes to approval receipts, transcript evidence, the recording switch and the peer registry. Its matcher includes all tools so both path writers and shell command shapes (including PowerShell) reach the same existing rule. Reads remain allowed. This safeguard covers only Claude's own tools, not Codex or Grok.
+The native pre-tool callback also guards assistant writes to approval receipts, transcript evidence, the recording switch and the peer registry. Its matcher includes all tools so both path writers and shell command shapes (including PowerShell) reach the same existing rule. Reads remain allowed. This safeguard works in Claude Code. In every AI app: never let an AI change these files.
 
 ## Back up your key and restore a file
 
@@ -433,13 +539,23 @@ Keep an offline, protected backup of your original WIF in a password manager or 
 
 **Is the old computer lost, broken or stolen?** Then you cannot stop it or copy its folder. Follow [I lost my computer](NEWCOMER_FAQ.md#i-lost-my-computer-how-do-i-get-everything-back) in place of this paragraph.
 
-Restoring on a replacement computer is different from adding a second independent writer. Stop the old machine before moving the original wallet, and copy the whole .indelible folder. Only one computer may save with a wallet. Two computers saving with one wallet spoil each other's saves: both spend the same coins, and a save that said it worked can be gone later. So the old computer stays stopped for good, also when the new one can save at once. On the new computer, or after a restore of that folder from a backup, saving can be off at first. Then every screen says that the wallet folder was moved, copied or restored. Run indelible-mcp wallet upgrade yourself at a terminal there, read what it says, and type the one sentence it shows. An AI assistant must never type it. If it ends with the words that this computer does not have your PIN yet, run indelible-mcp wallet --store-pin. If an agent was bound to this wallet, bind it again with indelible-mcp generic bind, then restart it. To save from two computers, do not copy the wallet: the second computer needs its own wallet, linked to your account. If a copied folder is there already, rename the folder .indelible to another name on that computer and keep it. Then run indelible-mcp setup --new-agent-wallet there. (On a Mac, and on a Linux computer that keeps version 5.8.12, that command does not exist.) Restore your original wallet backup; do not generate a replacement key and expect it to open old saves. Moving the whole folder is proven from start to end on Linux, and not yet on Windows. On a new Windows computer you can type your key and a PIN into the setup instead: your saves open there, and that is proven. Keep the old computer, with Indelible stopped, until one saved file has opened on the new one.
+**Restoring on a replacement computer.** The old one still works, and the new one takes its place. (In PowerShell type `indelible-mcp.cmd`.) Only one computer may save with a wallet: two of them spoil each other's saves, because both spend the same coins, and a save that said it worked can be gone later.
+
+1. **Stop Indelible on the old computer, for good,** also when the new one can save at once.
+2. **Copy the whole folder `.indelible`** into the home folder of the new computer, in a login that has no folder `.indelible` yet. This is proven from start to end on Linux, and not yet on Windows. On a new Windows computer you can type your key and a PIN into the setup instead: your saves open there, and that is proven.
+3. **Type `indelible-mcp wallet upgrade` yourself** (on Linux first the review), read what it says, and type each sentence it shows. Until then the screens of saving and of `indelible-mcp status` say that the wallet folder was moved, copied or restored, and saving is off. An AI assistant must never type this sentence.
+4. **Does it end with the words that this computer does not have your PIN yet?** Type `indelible-mcp wallet --store-pin`. (Did a change of the PIN once end with `NOT changed:`? Read [Change the wallet PIN](CLI_HANDBOOK.md#change-the-wallet-pin) first.)
+5. **Open one saved file on the new computer.** Keep the old one, with Indelible stopped, until that has worked.
+
+If an agent was bound to this wallet, bind it again with `indelible-mcp generic bind`, then restart it.
+
+**Do you want to save from two computers?** Then do not copy the wallet: the second one needs a wallet of its own, linked to your account. If a copied folder is there already, and you are sure that it is only a copy and Indelible is stopped there, rename the folder `.indelible` to another name on that computer and keep it. Then type `indelible-mcp setup --new-agent-wallet` there. (On a Mac, and on a Linux computer that keeps version 5.8.12, that command does not exist.) Never make a new key and expect it to open old saves.
 
 Keep every file-save receipt’s full txid outside the computer. `indelible-mcp vault list` finds file saves in the wallet's chain history, but the list can be incomplete. The receipt is the sure way. On a Mac, and on a Linux computer that keeps version 5.8.12, there is no `vault list`, so write the number down. With the original decrypting wallet available, put your own 64-character ID between the quotes, then run both lines. In Windows PowerShell:
 
 ```powershell
 $txid = "paste-the-64-character-id-here"
-indelible-mcp vault load-file $txid --output=restored.txt
+indelible-mcp.cmd vault load-file $txid --output=restored.txt
 ```
 
 In other shells:
@@ -484,13 +600,13 @@ A very large conversation may exceed the read limit and fail to reopen after VS 
 Claude Code keeps conversations in `<home>/.claude/projects/<project folder>/` on Windows, macOS and Linux, with one `.jsonl` file per conversation. The stuck conversation is usually the largest file there. The session-start size warning prints the exact dry-run command with its full path. Find the affected transcript's full path and substitute it for `conversation.jsonl` in each command. Start with a dry run; it reports the cut and sizes without changing the transcript:
 
 ```powershell
-indelible-mcp conversation trim --transcript "conversation.jsonl" --dry-run
+indelible-mcp.cmd conversation trim --transcript "conversation.jsonl" --dry-run
 ```
 
 Review that report, then run with VS Code fully closed:
 
 ```powershell
-indelible-mcp conversation trim --transcript "conversation.jsonl"
+indelible-mcp.cmd conversation trim --transcript "conversation.jsonl"
 ```
 
 Keep both full backups named in the receipt. Reopen VS Code and select the conversation by title. After new work, check the next automatic save receipt; if it stalls or reports TRANSCRIPT_REWRITTEN, report it and keep the backups. Do not reset the save cursor.
@@ -498,7 +614,7 @@ Keep both full backups named in the receipt. Reopen VS Code and select the conve
 To undo the newest trim, close VS Code fully and use `--undo` in a terminal:
 
 ```powershell
-indelible-mcp conversation trim --undo --transcript "conversation.jsonl"
+indelible-mcp.cmd conversation trim --undo --transcript "conversation.jsonl"
 ```
 
 Undo before another save restores the transcript as it stood before the newest trim and its prior save cursor, keeping the trimmed transcript separately. If a save has recorded later work, undo refuses and keeps the full backup. A save cursor that lies before the cut also makes trim refuse; follow its exact save command first. Earlier trim journals are archived beside the transcript and never deleted; earlier full backups stay where they are. Keep every backup.
@@ -509,4 +625,4 @@ The Strongbox's ordinary look uses metadata only. Older project spellings are no
 
 When wallet upgrade refuses because another program is running, a paused wallet's prefix uses the activation reader's plain state sentence: “Saving is paused: this wallet has no complete activation record.” or “Saving is paused: the activation record names a different build.” The leading refusal code and metadata remain unchanged. Close the Indelible connection in the editor and the other listed Indelible programs, then repeat the upgrade command. Reading saved memory still works.
 
-If paired sharing stays held, acceptance evidence or a mined conflicting input spend clears a journaled attempt. An intact original send journal, together with either a never-linked reservation or a recorded send refusal, can prove an unjournaled share was never sent. The product checks the evidence; it retires a proven never-sent share on pair list or the next save. A missing send-journal row alone does not establish a complete journal. Preserve the journals if the hold remains. On the Claude/Codex connection, ask your assistant to use report_bug with the displayed operation and transaction details. With only the generic connection, keep the journals; that entry has no bug-report route. An older Indelible still running in another program retains its loaded code after an install; close and reopen that program's Indelible connection to load the installed version.
+If paired sharing stays held, acceptance evidence or a mined conflicting input spend clears a journaled attempt. An intact original send journal, together with either a never-linked reservation or a recorded send refusal, can prove an unjournaled share was never sent. The product checks the evidence; it retires a proven never-sent share on pair list or the next save. A missing send-journal row alone does not establish a complete journal. Preserve the journals if the hold remains. On the Claude/Codex connection, ask your AI to show you the report first, with the displayed operation and transaction details and without secrets. Tell it to send it with report_bug only after your yes: the tool does not ask you again. The report also carries your versions, your wallet address if there is one, and up to five of your last saves with their transaction IDs, times, results and errors. With only the generic connection, keep the journals; that entry has no bug-report route. An older Indelible still running in another program retains its loaded code after an install; close and reopen that program's Indelible connection to load the installed version.
