@@ -1,6 +1,6 @@
 # Indelible: start here
 
-> **Indelible 6 is in beta. It comes out on January 6.** These guides are for its testers until then.
+> **Indelible 6 is in beta. It comes out by January 13, 2027.** These guides are for its testers until then.
 
 **Your AI forgets when a full chat gets shortened, and when you open a new one. Indelible keeps your chats, so the next one can read where you stopped. With Pro, Claude Code saves by itself; in Codex and Grok Bot you just ask.**
 
